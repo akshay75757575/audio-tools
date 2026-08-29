@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Speaker Cleaner & Sound Test — Clean Your Phone Speaker & Test Left/Right Audio</title>
+<meta name="description" content="Free online speaker cleaner and sound test. Play a frequency sweep to push water and dust out of your phone speaker, then test left, right, and both channels.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0D10;
+    --surface:#14171C;
+    --surface-2:#191D23;
+    --border:#242931;
+    --text:#E7EAEE;
+    --muted:#8A93A3;
+    --mint:#37E8C4;
+    --mint-dim:#1F7A69;
+    --red:#FF6B6B;
+    --amber:#FFC857;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    background-image:
+      radial-gradient(circle at 15% 0%, rgba(55,232,196,0.07), transparent 45%),
+      radial-gradient(circle at 85% 20%, rgba(55,232,196,0.05), transparent 40%);
+  }
+  .mono{font-family:'JetBrains Mono',monospace;}
+  .display{font-family:'Space Grotesk',sans-serif;}
+
+  .wrap{max-width:820px; margin:0 auto; padding:52px 22px 90px;}
+
+  header.hero{margin-bottom:38px;}
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px; letter-spacing:.07em; text-transform:uppercase;
+    color:var(--mint);
+    background:rgba(55,232,196,0.08);
+    border:1px solid rgba(55,232,196,0.25);
+    padding:5px 11px;
+    border-radius:999px;
+    margin-bottom:18px;
+  }
+  .eyebrow::before{content:'●'; font-size:8px; animation:pulse 1.8s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+  h1{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:clamp(30px,5vw,44px);
+    line-height:1.08;
+    margin:0 0 14px;
+    letter-spacing:-.01em;
+  }
+  h1 span{color:var(--mint);}
+  .sub{
+    font-size:16px;
+    color:var(--muted);
+    max-width:560px;
+    margin:0;
+  }
+
+  .card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:26px 24px;
+    margin-bottom:24px;
+  }
+  .card-head{
+    display:flex; align-items:center; gap:12px;
+    margin-bottom:6px;
+  }
+  .card-icon{
+    width:38px; height:38px;
+    border-radius:10px;
+    background:rgba(55,232,196,0.1);
+    border:1px solid rgba(55,232,196,0.25);
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .card-title{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:600;
+    font-size:19px;
+    margin:0;
+  }
+  .card-desc{
+    color:var(--muted);
+    font-size:14.5px;
+    margin:10px 0 22px;
+    max-width:560px;
+  }
+
+  /* Waveform visual */
+  .wave{
+    display:flex; align-items:center; justify-content:center; gap:4px;
+    height:56px;
+    margin-bottom:22px;
+  }
+  .wave-bar{
+    width:5px;
+    height:8px;
+    background:var(--mint-dim);
+    border-radius:3px;
+    transition:height .15s ease, background .15s ease;
+  }
+  .wave-bar.active{background:var(--mint);}
+
+  /* Cleaner controls */
+  .cleaner-controls{
+    display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+  }
+  .main-btn{
+    background:var(--mint);
+    color:#06110E;
+    border:none;
+    padding:13px 26px;
+    border-radius:11px;
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:15px;
+    cursor:pointer;
+    transition:transform .1s, box-shadow .15s;
+    box-shadow:0 0 0 rgba(55,232,196,0);
+  }
+  .main-btn:hover{box-shadow:0 0 24px rgba(55,232,196,0.35);}
+  .main-btn:active{transform:scale(.97);}
+  .main-btn.stop{background:var(--red); color:#1A0808;}
+  .main-btn.stop:hover{box-shadow:0 0 24px rgba(255,107,107,0.35);}
+
+  .readout{
+    font-family:'JetBrains Mono',monospace;
+    font-size:13.5px;
+    color:var(--muted);
+    display:flex; gap:18px; flex-wrap:wrap;
+  }
+  .readout b{color:var(--text); font-weight:500;}
+
+  .progress-track{
+    width:100%;
+    height:6px;
+    background:var(--surface-2);
+    border-radius:999px;
+    margin-top:18px;
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg, var(--mint-dim), var(--mint));
+    border-radius:999px;
+    transition:width .2s linear;
+  }
+
+  /* Channel test */
+  .channel-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:12px;
+  }
+  @media (max-width:520px){
+    .channel-grid{grid-template-columns:1fr;}
+  }
+  .channel-btn{
+    background:var(--surface-2);
+    border:1.5px solid var(--border);
+    color:var(--text);
+    padding:18px 14px;
+    border-radius:12px;
+    cursor:pointer;
+    text-align:center;
+    font-family:'Inter',sans-serif;
+    transition:border-color .15s, background .15s;
+  }
+  .channel-btn:hover{border-color:var(--mint); background:rgba(55,232,196,0.06);}
+  .channel-btn.playing{
+    border-color:var(--mint);
+    background:rgba(55,232,196,0.1);
+    box-shadow:0 0 20px rgba(55,232,196,0.2);
+  }
+  .channel-btn .cb-label{
+    display:block;
+    font-weight:600;
+    font-size:15px;
+    margin-bottom:4px;
+  }
+  .channel-btn .cb-sub{
+    display:block;
+    font-size:12px;
+    color:var(--muted);
+    font-family:'JetBrains Mono',monospace;
+  }
+
+  .safety-note{
+    display:flex; gap:10px;
+    background:rgba(255,200,87,0.07);
+    border:1px solid rgba(255,200,87,0.25);
+    border-radius:11px;
+    padding:12px 14px;
+    font-size:13px;
+    color:#F0D89B;
+    margin-top:22px;
+  }
+
+  /* Content / FAQ */
+  .content-section{
+    margin-top:52px;
+    padding-top:34px;
+    border-top:1px solid var(--border);
+  }
+  .content-section h2{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:21px;
+    margin:0 0 18px;
+  }
+  .faq-item{
+    border-bottom:1px solid var(--border);
+    padding:16px 0;
+  }
+  .faq-item h3{
+    font-size:14.5px;
+    margin:0 0 6px;
+    font-weight:600;
+  }
+  .faq-item p{
+    margin:0;
+    font-size:14px;
+    color:var(--muted);
+  }
+
+  footer{
+    margin-top:44px;
+    font-size:12.5px;
+    color:var(--muted);
+    text-align:center;
+  }
+
+  .toast{
+    position:fixed;
+    bottom:22px; left:50%;
+    transform:translateX(-50%) translateY(20px);
+    background:var(--surface);
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:10px 18px;
+    border-radius:10px;
+    font-size:13.5px;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .2s, transform .2s;
+    z-index:20;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <span class="eyebrow">Free · No download · Works in your browser</span>
+    <h1>Clean and test your <span>phone speaker</span> in one place</h1>
+    <p class="sub">Run a cleaning tone to push out water and dust, then test your left, right, and both channels to confirm your speakers are working properly.</p>
+  </header>
+
+  <!-- Speaker Cleaner -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-icon">🔊</div>
+      <p class="card-title">Speaker Cleaner</p>
+    </div>
+    <p class="card-desc">Plays a sweeping tone between 150–230 Hz designed to vibrate water droplets and dust out of your speaker grille. Turn your volume up and point the speaker down.</p>
+
+    <div class="wave" id="cleanerWave"></div>
+
+    <div class="cleaner-controls">
+      <button class="main-btn" id="cleanerBtn">Start cleaning</button>
+      <div class="readout">
+        <span>Frequency: <b id="freqReadout">—</b></span>
+        <span>Time left: <b id="timeReadout">30s</b></span>
+      </div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="cleanerProgress"></div></div>
+
+    <div class="safety-note">⚠️ Start at a comfortable volume. If your speaker feels warm or sounds distorted, stop immediately. Not a guaranteed fix for water damage — for serious spills, power off and seek repair.</div>
+  </div>
+
+  <!-- Channel Test -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-icon">🎚️</div>
+      <p class="card-title">Left / Right Speaker Test</p>
+    </div>
+    <p class="card-desc">Tap a button below to play a tone through that channel. If you don't hear it on the side you expect, that speaker or channel may have an issue.</p>
+
+    <div class="channel-grid">
+      <div class="channel-btn" data-channel="left" id="btnLeft">
+        <span class="cb-label">◀ Left</span>
+        <span class="cb-sub">tap to test</span>
+      </div>
+      <div class="channel-btn" data-channel="both" id="btnBoth">
+        <span class="cb-label">● Both</span>
+        <span class="cb-sub">tap to test</span>
+      </div>
+      <div class="channel-btn" data-channel="right" id="btnRight">
+        <span class="cb-label">Right ▶</span>
+        <span class="cb-sub">tap to test</span>
+      </div>
+    </div>
+  </div>
+
+  <section class="content-section">
+    <h2>About these tools</h2>
+    <div class="faq-item">
+      <h3>Does a sound actually remove water from a phone speaker?</h3>
+      <p>Low-frequency sound waves cause the speaker diaphragm to vibrate rapidly, which can help push out trapped water droplets and loosen dust. It works the same way official tools from phone makers do, though results vary by how much liquid or debris is present.</p>
+    </div>
+    <div class="faq-item">
+      <h3>How do I test if my left and right speakers both work?</h3>
+      <p>Use the channel test above — tap Left, then Right, then Both. You should hear the tone shift to match the button you pressed. If one side stays silent or sounds much quieter, that speaker may need attention.</p>
+    </div>
+    <div class="faq-item">
+      <h3>Is it safe to run the speaker cleaner at full volume?</h3>
+      <p>Start at a moderate volume and increase gradually. Most phone speakers handle this fine, but stop right away if you notice distortion, heat, or discomfort.</p>
+    </div>
+    <div class="faq-item">
+      <h3>Why does my phone speaker sound muffled even after cleaning?</h3>
+      <p>Muffled audio can also come from a stuck screen protector, a case covering the speaker grille, or software volume limits — worth checking those before assuming it's water or dust.</p>
+    </div>
+  </section>
+
+  <footer>Runs entirely in your browser — no audio is recorded or uploaded.</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  const toast = document.getElementById('toast');
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => toast.classList.remove('show'), 1800);
+  }
+
+  let audioCtx = null;
+  function getCtx(){
+    if(!audioCtx){
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC){ showToast('Audio not supported in this browser'); return null; }
+      audioCtx = new AC();
+    }
+    if(audioCtx.state === 'suspended'){ audioCtx.resume(); }
+    return audioCtx;
+  }
+
+  /* ---------- Waveform bars ---------- */
+  const waveHost = document.getElementById('cleanerWave');
+  const NUM_BARS = 28;
+  const bars = [];
+  for(let i=0;i<NUM_BARS;i++){
+    const b = document.createElement('div');
+    b.className = 'wave-bar';
+    waveHost.appendChild(b);
+    bars.push(b);
+  }
+  let waveTimer = null;
+  function animateWave(on){
+    if(waveTimer){ clearInterval(waveTimer); waveTimer = null; }
+    if(!on){
+      bars.forEach(b => { b.style.height = '8px'; b.classList.remove('active'); });
+      return;
+    }
+    waveTimer = setInterval(() => {
+      bars.forEach(b => {
+        const h = 8 + Math.random() * 40;
+        b.style.height = h + 'px';
+        b.classList.toggle('active', h > 24);
+      });
+    }, 120);
+  }
+
+  /* ---------- Speaker Cleaner ---------- */
+  const cleanerBtn = document.getElementById('cleanerBtn');
+  const freqReadout = document.getElementById('freqReadout');
+  const timeReadout = document.getElementById('timeReadout');
+  const cleanerProgress = document.getElementById('cleanerProgress');
+
+  const CLEAN_DURATION = 30; // seconds
+  const FREQ_MIN = 150, FREQ_MAX = 230;
+
+  let cleanerOsc = null, cleanerGain = null, cleanerInterval = null, cleanerElapsed = 0;
+
+  function startCleaning(){
+    const ctx = getCtx();
+    if(!ctx) return;
+
+    cleanerOsc = ctx.createOscillator();
+    cleanerGain = ctx.createGain();
+    cleanerOsc.type = 'sine';
+    cleanerOsc.frequency.value = FREQ_MIN;
+    cleanerGain.gain.value = 0.0001;
+    cleanerOsc.connect(cleanerGain);
+    cleanerGain.connect(ctx.destination);
+    cleanerOsc.start();
+    cleanerGain.gain.exponentialRampToValueAtTime(0.5, ctx.currentTime + 0.3);
+
+    cleanerElapsed = 0;
+    cleanerBtn.textContent = 'Stop cleaning';
+    cleanerBtn.classList.add('stop');
+    animateWave(true);
+
+    cleanerInterval = setInterval(() => {
+      cleanerElapsed += 0.2;
+      const progress = Math.min(1, cleanerElapsed / CLEAN_DURATION);
+      const freq = FREQ_MIN + (FREQ_MAX - FREQ_MIN) * (0.5 - 0.5*Math.cos(progress * Math.PI * 6));
+      cleanerOsc.frequency.setTargetAtTime(freq, ctx.currentTime, 0.05);
+      freqReadout.textContent = Math.round(freq) + ' Hz';
+      timeReadout.textContent = Math.max(0, Math.ceil(CLEAN_DURATION - cleanerElapsed)) + 's';
+      cleanerProgress.style.width = (progress*100) + '%';
+
+      if(cleanerElapsed >= CLEAN_DURATION){
+        stopCleaning();
+        showToast('Cleaning cycle complete');
+      }
+    }, 200);
+  }
+
+  function stopCleaning(){
+    if(cleanerInterval){ clearInterval(cleanerInterval); cleanerInterval = null; }
+    if(cleanerOsc){
+      try{
+        const ctx = getCtx();
+        cleanerGain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.15);
+        cleanerOsc.stop(ctx.currentTime + 0.2);
+      }catch(e){}
+      cleanerOsc = null; cleanerGain = null;
+    }
+    cleanerBtn.textContent = 'Start cleaning';
+    cleanerBtn.classList.remove('stop');
+    animateWave(false);
+    freqReadout.textContent = '—';
+    timeReadout.textContent = CLEAN_DURATION + 's';
+    cleanerProgress.style.width = '0%';
+  }
+
+  cleanerBtn.addEventListener('click', () => {
+    if(cleanerInterval){ stopCleaning(); } else { startCleaning(); }
+  });
+
+  /* ---------- Channel Test ---------- */
+  const channelBtns = {
+    left: document.getElementById('btnLeft'),
+    right: document.getElementById('btnRight'),
+    both: document.getElementById('btnBoth')
+  };
+  let channelOsc = null, channelGain = null, channelPanner = null, channelStopTimeout = null;
+
+  function playChannel(which){
+    const ctx = getCtx();
+    if(!ctx) return;
+
+    stopChannel();
+
+    channelOsc = ctx.createOscillator();
+    channelGain = ctx.createGain();
+    channelOsc.type = 'sine';
+    channelOsc.frequency.value = 440;
+    channelGain.gain.value = 0.0001;
+
+    if(ctx.createStereoPanner){
+      channelPanner = ctx.createStereoPanner();
+      channelPanner.pan.value = which === 'left' ? -1 : which === 'right' ? 1 : 0;
+      channelOsc.connect(channelGain);
+      channelGain.connect(channelPanner);
+      channelPanner.connect(ctx.destination);
+    } else {
+      channelOsc.connect(channelGain);
+      channelGain.connect(ctx.destination);
+    }
+
+    channelOsc.start();
+    channelGain.gain.exponentialRampToValueAtTime(0.4, ctx.currentTime + 0.05);
+
+    Object.values(channelBtns).forEach(b => b.classList.remove('playing'));
+    channelBtns[which].classList.add('playing');
+
+    channelStopTimeout = setTimeout(() => stopChannel(), 1200);
+  }
+
+  function stopChannel(){
+    if(channelStopTimeout){ clearTimeout(channelStopTimeout); channelStopTimeout = null; }
+    if(channelOsc){
+      try{
+        const ctx = getCtx();
+        channelGain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.1);
+        channelOsc.stop(ctx.currentTime + 0.15);
+      }catch(e){}
+      channelOsc = null; channelGain = null; channelPanner = null;
+    }
+    Object.values(channelBtns).forEach(b => b.classList.remove('playing'));
+  }
+
+  Object.entries(channelBtns).forEach(([key, btn]) => {
+    btn.addEventListener('click', () => playChannel(key));
+  });
+
+  /* Stop everything if page hidden */
+  document.addEventListener('visibilitychange', () => {
+    if(document.hidden){
+      if(cleanerInterval) stopCleaning();
+      stopChannel();
+    }
+  });
+})();
+</script>
+</body>
+</html>
